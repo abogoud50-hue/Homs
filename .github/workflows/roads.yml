@@ -1,0 +1,61 @@
+name: homs-roads
+on: workflow_dispatch
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > roads.py <<'PY'
+          import json,time,zipfile,datetime,urllib.request,urllib.parse,collections
+          q='[out:json][timeout:180];way["highway"](34.69,36.66,34.77,36.78);out tags geom;'
+          data=None
+          for u in ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]*2:
+              try:
+                  r=urllib.request.Request(u,urllib.parse.urlencode({"data":q}).encode(),{"User-Agent":"homs-roads/1.0 (github actions)"})
+                  d=json.load(urllib.request.urlopen(r,timeout=200))
+                  if d.get("elements") and "remark" not in d: data,src=d,u; break
+                  print(u,d.get("remark","empty"))
+              except Exception as e: print(u,e)
+              time.sleep(15)
+          if not data: raise SystemExit("Download failed: no file created")
+          def cat(h):
+              b=h.replace("_link","")
+              if b in("motorway","trunk","primary","secondary","tertiary"): return "main"
+              if b in("residential","unclassified","living_street","road"): return "local"
+              if b in("service","footway","path","pedestrian","steps","track","cycleway"): return "internal_or_path"
+              return "other"
+          F=[]
+          for e in data["elements"]:
+              g=[[p["lon"],p["lat"]] for p in e.get("geometry",[])]
+              if len(g)<2: continue
+              t=e["tags"]
+              F.append({"type":"Feature","id":f"way/{e['id']}","properties":{**t,"osm_id":e["id"],"category":cat(t["highway"])},"geometry":{"type":"LineString","coordinates":g}})
+          c=collections.Counter(f["properties"]["category"] for f in F)
+          named=sum(1 for f in F if any(k in f["properties"] for k in("name","name:ar","name:en")))
+          stamp=data.get("osm3s",{}).get("timestamp_osm_base","unknown")
+          readme=f"""# Homs roads
+          Source: OpenStreetMap via Overpass API ({src})
+          OSM data timestamp: {stamp}
+          Extracted: {datetime.datetime.utcnow():%Y-%m-%d %H:%M} UTC
+          License: ODbL 1.0. Attribution: © OpenStreetMap contributors - https://www.openstreetmap.org/copyright
+          CRS: WGS84 (lon, lat), original coordinates, not simplified.
+          Bounding box: S 34.69, W 36.66, N 34.77, E 36.78. Ways crossing the edge are kept whole, not clipped.
+          
+          ## Counts
+          Road segments (OSM ways, not unique streets): {len(F)}
+          By category: {dict(c)}
+          With a name: {named}
+          Without a name: {len(F)-named}
+          
+          ## Missing data
+          - Unnamed ways are left unnamed; nothing is invented.
+          - Streets not yet mapped in OSM are absent; completeness was not checked against a field survey.
+          """
+          with zipfile.ZipFile("Homs_Roads.zip","w",zipfile.ZIP_DEFLATED) as z:
+              z.writestr("homs_roads.geojson",json.dumps({"type":"FeatureCollection","features":F},ensure_ascii=False))
+              z.writestr("README.md",readme)
+          print(readme)
+          PY
+          python3 roads.py
+      - uses: actions/upload-artifact@v4
+        with: {name: Homs_Roads, path: Homs_Roads.zip}
