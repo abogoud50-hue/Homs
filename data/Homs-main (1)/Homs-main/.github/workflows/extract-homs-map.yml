@@ -1,0 +1,49 @@
+name: Extract ZIP files
+
+on:
+  push:
+    paths:
+      - "*.zip"
+      - ".github/workflows/extract-homs-map.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-zips:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP files
+        run: |
+          shopt -s nullglob
+          zip_files=( *.zip )
+
+          if [ ${#zip_files[@]} -eq 0 ]; then
+            echo "No ZIP files found in the repository root."
+            exit 1
+          fi
+
+          mkdir -p data
+          for zip_file in "${zip_files[@]}"; do
+            folder_name="${zip_file%.zip}"
+            mkdir -p "data/$folder_name"
+            echo "Extracting $zip_file into data/$folder_name/"
+            unzip -o "$zip_file" -d "data/$folder_name"
+          done
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract uploaded ZIP files"
+            git push
+          fi
