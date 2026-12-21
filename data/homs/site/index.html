@@ -1,0 +1,89 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>حمص</title>
+<style>body{margin:0;overflow:hidden;font-family:sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}button,select{font:bold 14px sans-serif;border:0;border-radius:12px;background:#000a;color:#fff;padding:9px 12px}
+.b{position:fixed;width:66px;height:66px;border-radius:50%}#joy{position:fixed;width:110px;height:110px;border-radius:50%;background:#0003;left:30px;bottom:24px;pointer-events:none}#knob{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:#fffc}
+#top{position:fixed;top:8px;right:8px;display:flex;gap:6px}#info{position:fixed;top:8px;left:8px;background:#0008;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px}
+#start,#rot{position:fixed;inset:0;background:#18324a;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:5}#rot{display:none;z-index:9}@media(orientation:portrait){#rot{display:flex}}#start button{font-size:22px;background:#e0a93b;color:#000}</style>
+<div id="top"><button id="view">المنظور</button><select id="go"></select></div><div id="info">جارٍ تحميل خريطة حمص…</div>
+<div id="joy"><div id="knob"></div></div><button class="b" id="jump" style="right:20px;bottom:24px">قفز</button><button class="b" id="run" style="right:96px;bottom:60px">ركض</button>
+<div id="start"><h1>حمص</h1><button id="play">ابدأ اللعب</button></div><div id="rot"><h2>أدر الهاتف أفقياً ↻</h2></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=THREE,P=(a,o)=>[(o-36.7115)*91505,-(a-34.7205)*110950];
+$("play").onclick=async()=>{$("start").style.display="none";try{await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape")}catch(e){}};
+const L=[["دوار 8 آذار",P(34.70425,36.71202),24],["جامعة حمص",P(34.71293,36.70965),40],["الساعة الجديدة",P(34.73079,36.70945),14],["الساعة القديمة",P(34.73243,36.71366),10],["جامع خالد بن الوليد",P(34.73674,36.71555),42]];
+const R=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.appendChild(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0x9fcbee);S.fog=new T.Fog(0xc4dcee,200,700);
+const C=new T.PerspectiveCamera(62,2,.3,1800),size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};addEventListener("resize",size);size();
+S.add(new T.HemisphereLight(0xeef6ff,0x6b6258,.8));const sun=new T.DirectionalLight(0xfff0d0,.6);sun.position.set(1,1.5,.6);S.add(sun);
+function tex(w,h,f,rx=1,ry=1){const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"));const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+const M=(c,map)=>new T.MeshLambertMaterial({color:c,map:map||null,side:T.DoubleSide});
+function mesh(g,m,x,y,z,p=S){const o=new T.Mesh(g,m.isMaterial?m:M(m));o.position.set(x,y,z);p.add(o);return o}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p),cyl=(a,b,h,c,x,y,z,p,n=24)=>mesh(new T.CylinderGeometry(a,b,h,n),c,x,y,z,p),dome=(r,c,x,y,z)=>mesh(new T.SphereGeometry(r,28,14,0,7,0,1.57),c,x,y,z);
+// Homs ablaq: black basalt and white stone courses with joints
+const ablaq=(rx,ry)=>tex(128,128,g=>{for(let i=0;i<4;i++){g.fillStyle=i%2?"#34312f":"#e6dfcd";g.fillRect(0,i*32,128,32);g.strokeStyle="#8886";for(let j=0;j<4;j++)g.strokeRect(j*32+(i%2)*16,i*32,32,32)}},rx,ry);
+const arches=(n,w,h,x,y,z,ry=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*w*1.7;box(w,h,.3,0x2a3440,u,h/2,0,g);mesh(new T.CircleGeometry(w/2,16,0,3.1416),0x2a3440,u,h,.16,g)}};
+mesh(new T.PlaneGeometry(2600,5200),0x8f8d86,0,-.05,0).rotation.x=-Math.PI/2;
+function sign(t,x,y,z){const s=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,g=>{g.fillStyle="#123c";g.fillRect(0,0,512,96);g.fillStyle="#fff";g.font="bold 48px sans-serif";g.textAlign="center";g.direction="rtl";g.fillText(t,256,64)})}));s.position.set(x,y,z);s.scale.set(11,2.1,1);S.add(s)}
+function clock(x,z,w,h){for(let i=0;i<3;i++)cyl(w*2.4-i,w*2.5-i,.35,0xb8b2a4,x,.2+i*.35,z);box(w,h,w,M(0xffffff,ablaq(1,h/3)),x,h/2+1,z);
+for(const y of[h*.5,h+1])box(w*1.3,.45,w*1.3,0xf1ead9,x,y,z);box(w*1.2,w*1.25,w*1.2,0xe9e0c9,x,h+1+w*.65,z);
+const face=tex(128,128,g=>{g.fillStyle="#fff";g.beginPath();g.arc(64,64,62,0,7);g.fill();g.lineWidth=4;g.stroke();g.translate(64,64);for(let i=0;i<12;i++){g.fillRect(-2,-56,4,11);g.rotate(Math.PI/6)}g.fillRect(-3,-36,6,40);g.rotate(1.9);g.fillRect(-2,-50,4,54)});
+for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new T.CircleGeometry(w*.45,32),new T.MeshBasicMaterial({map:face}),x+Math.sin(a)*w*.61,h+1+w*.65,z+Math.cos(a)*w*.61).rotation.y=a;arches(1,w*.3,h*.12,x+Math.sin(a)*w*.52,h*.75,z+Math.cos(a)*w*.52,a)}
+box(w*1.35,.4,w*1.35,0xf1ead9,x,h+1+w*1.3,z);mesh(new T.ConeGeometry(w*.8,w,4),0x4a4f55,x,h+1.2+w*1.8,z).rotation.y=.785}
+{const[x,z]=L[0][1];cyl(14,14,.6,0xd8d2c4,x,.3,z);cyl(13,13,.8,0x4f8a3c,x,.4,z);cyl(.8,2,16,0xe6dfcd,x,8,z);dome(1.6,0xc29a3f,x,16,z)}
+{const[x,z]=L[1][1];for(const s of[-1,1]){box(4,11,4,0xdcc9a2,x+s*10,5.5,z);box(30,13,14,0xd3bb8d,x+s*28,6.5,z-30);for(let j=0;j<3;j++)arches(8,1.8,2,x+s*28,1.5+j*4,z-22.8)}box(24,2.5,3,0x9b6b43,x,12,z)}
+clock(...L[2][1],4,18);clock(...L[3][1],2.2,8);
+{const[x,z]=L[4][1],wall=M(0xffffff,ablaq(8,3)),lead=0x8f9ca3;box(70,.3,76,0xc9c2b2,x,.15,z);box(46,12,30,wall,x,6,z-14);arches(9,2.8,4,x,.3,z+1.1);arches(11,1.6,2,x,7.5,z+1.1);
+cyl(8,8,6,M(0xffffff,ablaq(10,1.5)),x,15,z-14);dome(8.4,lead,x,18,z-14);cyl(.15,.15,4,0xd4af37,x,28,z-14);for(const a of[-1,1])for(const b of[-1,1]){cyl(4,4,1.5,0xe6dfcd,x+a*16,12.7,z-14+b*9);dome(4,lead,x+a*16,13.4,z-14+b*9)}
+for(const s of[-1,1]){const mx=x+s*25,mz=z+3;cyl(1.6,2,34,M(0xffffff,ablaq(3,10)),mx,17,mz,S,12);for(const y of[24,34])cyl(2.7,1.7,1.2,0xf1ead9,mx,y,mz,S,12);cyl(1.2,1.2,8,0xf1ead9,mx,38.5,mz);mesh(new T.ConeGeometry(1.5,7,16),0x5d6870,mx,46,mz)}}
+L.forEach((l,i)=>{sign(l[0],l[1][0],[21,19,27,17,32][i],l[1][1]+(i==4?3:0));$("go").add(new Option("انتقل: "+l[0],i))});
+// collision grid (20 m cells)
+const G=new Map(),solid=p=>{const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...xs)/20);i<=Math.max(...xs)/20;i++)for(let j=Math.floor(Math.min(...zs)/20);j<=Math.max(...zs)/20;j++){const k=i+","+j;G.has(k)||G.set(k,[]);G.get(k).push(p)}};
+const rect=(x,z,w,d)=>solid([[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
+{const[a,b]=L[2][1],[c,d]=L[3][1],[e,f]=L[4][1];rect(a,b,2.5,2.5);rect(c,d,1.6,1.6);rect(e,f-14,23,15)}
+function inside(x,z,p){let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)k=!k}return k}
+const free=(x,z)=>!(G.get(Math.floor(x/20)+","+Math.floor(z/20))||[]).some(p=>inside(x,z,p));
+const near=(x,z,m=6)=>L.some(l=>Math.hypot(x-l[1][0],z-l[1][1])<l[2]+m);
+const B=new Map(),buf=(k,x,z)=>{const id=k+"|"+Math.floor(x/250)+","+Math.floor(z/250);B.has(id)||B.set(id,{k,p:[],u:[]});return B.get(id)};
+const tri=(b,v,uv)=>{b.p.push(...v);b.u.push(...uv)};
+function building(p,h,n){const b=buf("w"+n%3,...p[0]),r=buf("roof",...p[0]);for(let i=0;i<p.length;i++){const[x,z]=p[i],[u,v]=p[(i+1)%p.length],l=Math.hypot(u-x,v-z)/3.5,f=h/3.2;if(l)tri(b,[x,0,z,u,0,v,u,h,v,x,0,z,u,h,v,x,h,z],[0,0,l,0,l,f,0,0,l,f,0,f])}
+for(const t of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(q[0],q[1])),[]))for(const i of t)tri(r,[p[i][0],h,p[i][1]],[0,0]);solid(p)}
+function strip(k,a,b,w,y,c,d){const[x,z]=a,[u,v]=b,l=Math.hypot(u-x,v-z)||1,nx=-(v-z)/l*w/2,nz=(u-x)/l*w/2;tri(buf(k,x,z),[x+nx,y,z+nz,u+nx,y,v+nz,x-nx,y,z-nz,u+nx,y,v+nz,u-nx,y,v-nz,x-nx,y,z-nz],[0,0,0,0,0,0,0,0,0,0,0,0])}
+const windows=c=>tex(64,64,g=>{g.fillStyle=c;g.fillRect(0,0,64,64);g.fillStyle="#f4efe0";g.fillRect(16,12,32,40);g.fillStyle="#35506a";g.fillRect(19,15,26,34);g.fillStyle="#f4efe0";g.fillRect(31,15,2,34);g.fillStyle="#0003";g.fillRect(0,60,64,4)});
+const mats={w0:M(0xffffff,windows("#d9c8a3")),w1:M(0xffffff,windows("#c9b08c")),w2:M(0xffffff,windows("#bdbab2")),roof:M(0x9a8f80),walk:M(0xc3bdb0),road:M(0x45474c),line:M(0xf2e6b0)};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function build(els){const roads=[],blds=[];for(const e of els){const p=e.geometry.map(g=>P(g.lat,g.lon));if(e.tags.building){p.pop();if(p.length>2&&!p.some(q=>near(...q)))blds.push([p,+e.tags.height||(+e.tags["building:levels"]||3)*3.2||10])}else roads.push([p,{trunk:15,primary:14,secondary:11,tertiary:9,footway:3,path:2,steps:2}[e.tags.highway]||7,e.tags.highway])}
+const real=roads.length>0;if(!real)roads.push([L.map(l=>l[1]),14,"primary"]);
+const used=new Set(),mark=(x,z)=>used.add(Math.round(x/7)+","+Math.round(z/7)),taken=(x,z)=>used.has(Math.round(x/7)+","+Math.round(z/7));
+for(const[p,w]of roads)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);strip("walk",a,b,w+4,.02+w/2000,0);strip("road",a,b,w,.08+w/2000);if(w>8)for(let s=2;s<l-3;s+=8){const q=t=>[a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l];strip("line",q(s),q(s+3),.25,.1+w/2000)}for(let s=0;s<=l;s+=3)mark(a[0]+(b[0]-a[0])*s/l,a[1]+(b[1]-a[1])*s/l)}
+blds.forEach(([p,h],n)=>{building(p,h,n);const x=p.reduce((s,q)=>s+q[0],0)/p.length,z=p.reduce((s,q)=>s+q[1],0)/p.length;for(const q of[[x,z],...p])mark(...q)});
+// fill unmapped frontage with generic blocks and trees
+const trees=[];let n=0;for(const[p,w]of roads){if(w<7)continue;for(let i=1;i<p.length;i++){const[x,z]=p[i-1],[u,v]=p[i],l=Math.hypot(u-x,v-z)||1,dx=(u-x)/l,dz=(v-z)/l;for(let s=7;s<l;s+=15)for(const k of[-1,1]){const o=w/2+10,cx=x+dx*s-dz*o*k,cz=z+dz*s+dx*o*k;const q=[[-6,-6],[6,-6],[6,6],[-6,6]].map(([a,b])=>[cx+dx*a-dz*b,cz+dz*a+dx*b]);if(![[cx,cz],...q].some(c=>taken(...c)||near(...c))){building(q,7+rnd()*9|0,n++);mark(cx,cz);q.forEach(c=>mark(...c))}const tx=x+dx*s-dz*(w/2+1.4)*k,tz=z+dz*s+dx*(w/2+1.4)*k;if(rnd()<.35&&!near(tx,tz,0))trees.push([tx,tz])}}}
+for(const{k,p,u}of B.values()){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(u,2));g.computeVertexNormals();mesh(g,mats[k],0,0,0)}
+for(const[geo,c,y]of[[new T.CylinderGeometry(.15,.22,2.4,6),0x6b4a2f,1.2],[new T.IcosahedronGeometry(1.5,1),0x3f7d38,3.3]]){const m=new T.InstancedMesh(geo,M(c),trees.length),o=new T.Matrix4();trees.forEach((t,i)=>m.setMatrixAt(i,o.makeTranslation(t[0],y,t[1])));m.frustumCulled=false;S.add(m)}
+$("info").textContent=real?"© OpenStreetMap":"تعذّر تحميل الشوارع الحقيقية. تحقق من الإنترنت ثم حدّث الصفحة";go(+$("go").value)}
+const ok=d=>{if(!d.elements||!d.elements.length)throw 0;return d.elements},Q='[out:json];(way["highway"](34.702,36.699,34.739,36.720);way["building"](34.702,36.699,34.739,36.720););out tags geom;';
+const api=u=>fetch(u+"?data="+encodeURIComponent(Q)).then(r=>r.json()).then(ok);
+fetch("map.json").then(r=>r.json()).then(ok).catch(()=>api("https://overpass-api.de/api/interpreter")).catch(()=>api("https://overpass.private.coffee/api/interpreter")).catch(()=>[]).then(build);
+const hero=new T.Group();S.add(hero);const part=(g,c,y,p=hero)=>mesh(g,c,0,y,0,p);
+part(new T.CylinderGeometry(.3,.25,.75,12),0xb5342f,1.18);part(new T.SphereGeometry(.23,20,14),0xd9a57e,1.8);part(new T.SphereGeometry(.245,20,10,0,7,0,1.3),0x2b1d14,1.83);
+const limbs=[[-.15,.82,0x243a5a,.11],[.15,.82,0x243a5a,.11],[.38,1.48,0xd9a57e,.08],[-.38,1.48,0xd9a57e,.08]].map(([x,y,c,r])=>{const g=new T.Group();g.position.set(x,y,0);hero.add(g);part(new T.CylinderGeometry(r,r*.8,.75,10),c,-.37,g);return g});
+let x=0,z=0,y=0,vy=0,vx=0,vz=0,yaw=0,pitch=.25,view=0,run=false,jx=0,jy=0,t=0,face=Math.PI,jid=null,lid=null,ox,oy,lx,ly;const keys={},cam=new T.Vector3();
+function go(i){const l=L[i];x=l[1][0];z=l[1][1]+[20,12,22,14,36][i];for(let n=0;n<200&&!free(x,z);n++)z++;yaw=0;vx=vz=0;cam.set(x,4,z+7)}go(2);$("go").value=2;$("go").onchange=e=>go(+e.target.value);
+$("view").onclick=()=>view=(view+1)%4;
+$("run").onpointerdown=()=>{run=!run;$("run").style.background=run?"#e0a93b":""};const jump=()=>{if(!y)vy=6};$("jump").onpointerdown=jump;
+R.domElement.onpointerdown=e=>{if(e.clientX<innerWidth*.45&&jid===null){jid=e.pointerId;ox=e.clientX;oy=e.clientY;$("joy").style.left=ox-55+"px";$("joy").style.bottom=innerHeight-oy-55+"px"}else if(lid===null){lid=e.pointerId;lx=e.clientX;ly=e.clientY}};
+addEventListener("pointermove",e=>{if(e.pointerId===jid){const a=(e.clientX-ox)/45,b=(e.clientY-oy)/45,l=Math.max(1,Math.hypot(a,b));jx=a/l;jy=b/l;$("knob").style.transform=`translate(${jx*36}px,${jy*36}px)`}if(e.pointerId===lid){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-.2,Math.min(1.1,pitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY}});
+const up=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;$("knob").style.transform=""}if(e.pointerId===lid)lid=null};addEventListener("pointerup",up);addEventListener("pointercancel",up);
+onkeydown=e=>{keys[e.code]=1;if(e.code==="Space")jump()};onkeyup=e=>keys[e.code]=0;
+let last=0;R.setAnimationLoop(now=>{const d=Math.min((now-last)/1000,.05);last=now;
+const a=jx+(keys.KeyD||0)-(keys.KeyA||0),f=-jy+(keys.KeyW||0)-(keys.KeyS||0),s=run||keys.ShiftLeft?10:3.5,sin=Math.sin(yaw),cos=Math.cos(yaw),k=1-Math.exp(-10*d);
+vx+=((a*cos-f*sin)*s-vx)*k;vz+=((-a*sin-f*cos)*s-vz)*k;if(free(x+vx*d,z))x+=vx*d;else vx=0;if(free(x,z+vz*d))z+=vz*d;else vz=0;
+vy-=18*d;y=Math.max(0,y+vy*d);if(!y)vy=0;const v=Math.hypot(vx,vz);
+if(v>.3){const to=Math.atan2(vx,vz);face+=Math.atan2(Math.sin(to-face),Math.cos(to-face))*k;t+=v*d*2.2}
+limbs.forEach((l,i)=>l.rotation.x=Math.sin(t)*Math.min(v/5,1)*(i%3?-.8:.8));hero.position.set(x,y,z);hero.rotation.y=face;hero.visible=view!==1;
+S.fog.near=view>1?600:200;S.fog.far=view>1?1600:700;
+if(view===1){C.position.set(x,y+1.75,z);C.rotation.set(.25-pitch,yaw,0,"YXZ")}else{
+const want=view===0?[x+sin*7*Math.cos(pitch),y+2.2+7*Math.max(0,Math.sin(pitch)),z+cos*7*Math.cos(pitch)]:view===2?[x+55,y+60,z+55]:[x,y+200,z+1];
+cam.lerp(new T.Vector3(...want),1-Math.exp(-12*d));C.position.copy(cam);C.lookAt(x,y+(view?1.4:2.2),z)}
+R.render(S,C)});
+</script></html>
