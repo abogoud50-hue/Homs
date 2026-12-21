@@ -8,7 +8,7 @@ KEYS=("highway","building","waterway","landuse","leisure","natural","place")
 els=[]
 for f in features:
     p=f["properties"];g=f["geometry"];kind=g["type"];c=g["coordinates"]
-    tags={k:p[k] for k in KEYS+("height","building:levels","name","name:ar") if k in p}
+    tags={k:p[k] for k in KEYS+("height","building:levels","name","name:ar","oneway") if k in p}
     if not any(k in tags for k in KEYS): continue
     if kind=="Point":
         if "place" not in tags: continue
