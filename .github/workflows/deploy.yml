@@ -1,13 +1,43 @@
 name: deploy
 on: [push, workflow_dispatch]
-permissions: {contents: read, pages: write, id-token: write}
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: pages}
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o homs.zip -d game && python3 game/build_map.py game/site Homs_Map_Combined_Final.zip
+        with: {fetch-depth: 0, ref: "${{ github.ref_name }}"}
+      - name: Merge uploaded ZIPs into data/
+        run: |
+          # apply NAME.zip, NAME (2).zip ... oldest first, so the newest wins
+          merge() {
+            git ls-files -z | { grep -ziE "^$1( ?\([0-9]+\)|[-_ ][0-9]+)?\.zip$" || true; } |
+              while IFS= read -r -d '' f; do printf '%s\t%s\n' "$(git log -1 --format=%ct -- "$f")" "$f"; done |
+              sort -t$'\t' -k1,1n -k2,2V | cut -f2 |
+              while IFS= read -r f; do
+                echo "Merging $f into $2"
+                mkdir -p "$2"
+                unzip -q -o "./$f" -d "$2"
+                git rm -q -- "$f"
+              done
+          }
+          merge homs data/homs
+          merge homs_map_combined_final data/Homs_Map_Combined_Final
+          git add data
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Merge uploaded ZIP files"
+            git pull -q --rebase
+            git push -q
+          fi
+      - name: Build game
+        run: |
+          cp -r data/homs game
+          (cd data/Homs_Map_Combined_Final && zip -q "$RUNNER_TEMP/map.zip" Homs_Map_Combined.geojson)
+          python3 game/build_map.py game/site "$RUNNER_TEMP/map.zip"
       - uses: actions/upload-pages-artifact@v3
         with: {path: game/site}
       - id: d
