@@ -25,8 +25,66 @@ const ablaq=(rx,ry)=>tex(128,128,g=>{for(let i=0;i<4;i++){g.fillStyle=i%2?"#3431
 const archMat=M(0x2a3440);const arches=(n,w,h,x,y,z,ry=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*w*1.7;box(w,h,.3,archMat,u,h/2,0,g);mesh(new T.CircleGeometry(w/2,16,0,3.1416),archMat,u,h,.16,g)}};
 mesh(new T.PlaneGeometry(16000,16000),0x8f8d86,0,-.05,0).rotation.x=-Math.PI/2;
 function sign(t,x,y,z,k=1){const s=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,g=>{g.fillStyle="#123c";g.fillRect(0,0,512,96);g.fillStyle="#fff";g.font="bold 48px sans-serif";g.textAlign="center";g.direction="rtl";g.fillText(t,256,64)})}));s.position.set(x,y,z);s.scale.set(11*k,2.1*k,1);S.add(s)}
-{const[x,z]=L[0][1];cyl(14,14,.6,0xd8d2c4,x,.3,z);cyl(13,13,.8,0x4f8a3c,x,.4,z);cyl(.8,2,16,0xe6dfcd,x,8,z);dome(1.6,0xc29a3f,x,16,z)}
-{const[x,z]=L[1][1];for(const s of[-1,1]){box(4,11,4,0xdcc9a2,x+s*10,5.5,z);box(30,13,14,0xd3bb8d,x+s*28,6.5,z-30);for(let j=0;j<3;j++)arches(8,1.8,2,x+s*28,1.5+j*4,z-22.8)}box(24,2.5,3,0x9b6b43,x,12,z)}
+// 8 March roundabout: basalt pedestal with the headless, handless soldier
+{const[x,z]=L[0][1],rock=(rx,ry)=>M(0xffffff,tex(256,256,g=>{g.fillStyle="#a9a69e";g.fillRect(0,0,256,256);for(let i=0;i<5;i++)for(let j=-1;j<6;j++){const u=i*51+(j&1)*25,v=j*51,k=(i*7+j*3+9)%5;g.fillStyle=["#3d4043","#4a4d50","#55575a","#35383b","#606264"][k];for(const o of[0,-256]){g.beginPath();[[6,9+k],[28,3],[47,12],[46,36+k],[27,48],[5,38]].forEach(([p,q],n)=>g[n?"lineTo":"moveTo"](u+o+p,v+q));g.fill()}}},rx,ry)),stone=0x45484b,dark=0x34373a;
+cyl(14,14,.6,0xb9b4a8,x,.3,z,S,64);cyl(13,13,.8,M(0xffffff,tex(128,128,g=>{g.fillStyle="#c9c3b6";g.fillRect(0,0,128,128);for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i*5+j*3)%4?"#87847d":"#96928a";g.fillRect(i*16+(j&1)*8+1,j*16+1,14,14)}},14,14)),x,.4,z,S,64);
+cyl(1.5,1.58,3,rock(3,1),x,2.3,z,S,32);cyl(1.55,1.55,.14,dark,x,3.85,z,S,32);
+const g=new T.Group();g.position.set(x,3.92,z);S.add(g);
+const V=(p)=>new T.Vector3(...p),limb=(a,b,r0,r1,c=stone)=>{const A=V(a),d=V(b).sub(A),o=mesh(new T.CylinderGeometry(r1,r0,d.length(),10),c,0,0,0,g);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V([0,1,0]),d.normalize());return o},ball=(p,r,c=stone)=>mesh(new T.DodecahedronGeometry(r),c,...p,g);
+ball([0,.05,0],.75,dark).scale.set(1.3,.4,1);
+// striding legs and boots
+limb([-.18,1.55,0],[-.42,1.22,.55],.25,.19);ball([-.42,1.22,.55],.2);limb([-.42,1.22,.55],[-.42,.35,.5],.18,.14);box(.3,.22,.5,dark,-.42,.3,.58,g);
+limb([.18,1.55,0],[.34,.95,-.05],.25,.19);ball([.34,.95,-.05],.2);limb([.34,.95,-.05],[.5,.3,-.2],.18,.14);box(.3,.22,.46,dark,.5,.27,-.15,g);
+// tunic, belt, chest, rifle strap
+limb([0,1.45,0],[0,1.9,0],.42,.31);limb([0,1.9,0],[-.03,2.68,0],.3,.43).scale.z=.68;cyl(.34,.34,.14,dark,0,1.9,0,g,16);box(.14,1.3,.08,dark,0,2.28,.32,g).rotation.z=-.65;
+ball([-.36,2.62,0],.23);ball([.33,2.64,0],.23);
+// raised arms ending in broken stumps (no hands)
+limb([-.38,2.64,0],[-.72,2.82,.06],.19,.15);ball([-.72,2.82,.06],.16);limb([-.72,2.82,.06],[-1.08,3.18,.1],.15,.11);
+limb([.35,2.66,0],[.72,2.74,.06],.19,.15);ball([.72,2.74,.06],.16);limb([.72,2.74,.06],[1.1,2.92,.1],.15,.11);
+// broken neck, no head
+limb([-.02,2.66,0],[-.02,2.82,0],.19,.16);ball([-.02,2.82,0],.11,dark).scale.y=.5;
+// flowing cape
+const cape=new T.Shape();[[-.4,2.7],[-.7,2.1],[-.82,1.4],[-1.15,.3],[-.5,.1],[0,.5],[.45,.15],[.95,.25],[.62,1.2],[.42,2.7]].forEach(([p,q],i)=>cape[i?"lineTo":"moveTo"](p,q));
+mesh(new T.ExtrudeGeometry(cape,{depth:.16,bevelEnabled:true,bevelSize:.05,bevelThickness:.08,bevelSegments:1}),0x3b3e41,0,0,-.5,g);
+// rubble and the low basalt wall (open at the front)
+for(let i=0;i<9;i++)mesh(new T.DodecahedronGeometry(.07+(i%3)*.04),stone,x+Math.sin(i*2.3)*(.3+i*.15),.86,z+1.9+(i%4)*.22);
+const wm=rock(14,1);mesh(new T.CylinderGeometry(7,7,.55,64,1,true,.6,5.08),wm,x,1.07,z);mesh(new T.TorusGeometry(7,.13,6,64,5.08),dark,x,1.35,z).rotation.set(Math.PI/2,0,2.17)}
+// Homs University: gate, admin building, parking and main avenue
+{const[x,z]=L[1][1],stone=(bg,rx,ry)=>M(0xffffff,tex(64,64,g=>{g.fillStyle=bg;g.fillRect(0,0,64,64);g.strokeStyle="#0003";g.lineWidth=2;for(let i=0;i<4;i++){g.strokeRect(-2,i*16,68,16);g.strokeRect((i%2)*16+16,i*16,32,16)}},rx,ry)),pale=stone("#ded7c8",.5,.5),tan=stone("#b9a488",.5,.5),dark=M(0x34363a),white=M(0xeeeae0);
+const shape=(pts)=>{const h=new T.Shape();pts.forEach((p,i)=>h[i?"lineTo":"moveTo"](...p));return h};
+const slab=(h,m,cx,d,dz)=>mesh(new T.ExtrudeGeometry(h,{depth:d,bevelEnabled:false,curveSegments:16}),m,cx,0,z+dz-d/2);
+// pointed arch outline: half width w, spring height a, tip height t
+const ogive=(w,a,t,P=T.Shape)=>{const p=new P();p.moveTo(-w,0);p.lineTo(-w,a);p.quadraticCurveTo(-w*1.05,a+(t-a)*.45,0,t);p.quadraticCurveTo(w*1.05,a+(t-a)*.45,w,a);p.lineTo(w,0);p.lineTo(-w,0);return p};
+const ring=(w,a,t,iw,ia,it,m,d,dz)=>{const o=ogive(w,a,t);o.holes.push(ogive(iw,ia,it,T.Path));slab(o,m,x,d,dz)};
+// central arch with layered bands
+ring(7,6,14,4.2,4,9,tan,1.6,0);ring(6.4,5.8,13.2,6,5.6,12.5,white,.2,.85);ring(5,4.4,10.4,4.2,4,9,dark,.2,.85);ring(7.5,6.2,14.8,7,6,14,white,1.2,0);
+// spire with a round window
+box(2.8,2.4,1.2,pale,x,15.2,z);mesh(new T.TorusGeometry(1,.4,8,24,3.1416),white,x,16.4,z);for(const k of[-1,1])box(.8,1.6,1,white,x+k,15.8,z);
+box(1.8,1.6,1,pale,x,18.2,z);cyl(.45,.9,2.4,white,x,20.2,z,S,4);cyl(.05,.5,1.4,white,x,22.1,z,S,4);
+const word=(t,dx,r)=>{const m=new T.MeshBasicMaterial({transparent:true,map:tex(256,96,g=>{g.fillStyle="#26272b";g.font="bold 70px serif";g.textAlign="center";g.direction="rtl";g.fillText(t,128,70)})});mesh(new T.PlaneGeometry(3.6,1.35),m,x+dx,9.7,z+1.02).rotation.z=r};
+word("جامعة",2.7,-.78);word("حمص",-2.7,.78);
+const gold=mesh(new T.OctahedronGeometry(2),0xc9a23a,x,6,z);gold.scale.set(1.5,.85,.2);box(.08,2,.08,0x555555,x,8,z);
+// side walls with arches and the two end pavilions, with striped piers
+const wall=(cx,w,h,aw,ah,d)=>{const o=shape([[-w/2,0],[w/2,0],[w/2,h],[-w/2,h],[-w/2,0]]),p=new T.Path();p.moveTo(-aw,.01);p.lineTo(-aw,ah);p.absarc(0,ah,aw,Math.PI,0,true);p.lineTo(aw,.01);o.holes.push(p);slab(o,pale,cx,d,0);box(w+.3,.5,d+.3,dark,cx,h,z);mesh(new T.TorusGeometry(aw+.2,.2,6,24,3.1416),white,cx,ah,z+d/2);
+for(const k of[-1,1]){box(.5,h,d+.2,dark,cx+k*(w/2-.3),h/2,z);box(.8,h-.6,d+.3,tan,cx+k*(w/2-1.1),(h-.6)/2,z)}};
+for(const k of[-1,1]){wall(x+k*12.5,10,8,2.8,3,1.2);wall(x+k*23,11,9.5,3.6,3.6,2.2)}
+for(const u of[31,38]){for(const k of[-1,1])box(.5,3.4,.6,white,x+u+k,1.7,z);box(2.6,.7,.7,white,x+u,3.5,z)}box(14,.9,.2,dark,x+35,.75,z);
+// ground, avenue, field and parking
+const flat=(w,d,c,a,b,y)=>mesh(new T.PlaneGeometry(w,d),c,a,y,b).rotation.x=-Math.PI/2;
+flat(108,124,M(0x9d998e),x+8,z-48,.3);flat(30,90,M(0x8a6f48),x-29,z-58,.31);flat(9,110,M(0x55575c),x,z-55,.33);flat(46,18,M(0x4a4c51),x+28,z-15,.32);
+const tree=(a,b,r=1.6)=>{cyl(.18,.25,2,0x6b4a2f,a,1.3,b,S,6);mesh(new T.IcosahedronGeometry(r,1),0x3c5e38,a,2.6+r*.6,b)};
+for(let k=0;k<11;k++){tree(x-7,z-10-k*9,2);tree(x+6,z-10-k*9,1)}for(let k=0;k<6;k++)tree(x+12+k*7.5,z-25,2.2);
+const car=(a,b,c,l=3.6,h=.7)=>{box(1.7,h,l,c,a,.7+h/2,b);box(1.5,h*.7,l*.55,0x34465a,a,.7+h*1.3,b);for(const k of[-1,1])box(1.85,.5,.5,0x151515,a,.58,b+k*l*.32)};
+for(let k=0;k<9;k++)car(x+14+k*3.6,z-10,[0xe8e8e8,0x8d939a,0x2d4f7c,0xa8322c][k%4]);for(const u of[16,20])car(x+u,z-18,0xf1f1f1,6,1.6);
+// administration building, right of the avenue
+const bx=x+29,bz=z-44,fr=bz+9;
+const face=M(0xffffff,tex(128,256,g=>{g.fillStyle="#e3ddcf";g.fillRect(0,0,128,256);g.fillStyle="#2b2e33";for(let i=0;i<5;i++){const y=30+i*44;for(const u of[18,40,82,104])g.fillRect(u,y,12,30)}g.fillRect(0,8,128,8);g.fillRect(0,22,128,4);g.fillRect(58,30,12,226)},6,1));
+box(40,8,15,stone("#cdbd9d",10,2),bx,4,bz-.5);for(let i=0;i<12;i++)for(const y of[2.2,5.6])box(1.8,2,.2,0x2c3440,bx-17.6+i*3.2,y,bz+7.1);
+box(44,14,18,face,bx,15,bz);box(44.6,.7,18.6,dark,bx,8.2,bz);box(44.6,.6,18.6,white,bx,22.2,bz);for(let i=0;i<=6;i++)box(.9,14,.8,white,bx-22+i*7.33,15,fr+.2);
+for(const[u,w,h]of[[-12,7,6],[0,8,3],[13,10,3.5]])box(w,h,8,stone("#ded7c8",2,2),bx+u,22+h/2,bz);
+const fx=bx-12;cyl(.08,.1,6,0x777777,fx,31,bz,S,6);const flag=M(0xffffff,tex(192,128,g=>{["#007a3d","#fff","#111"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,i*43,192,43)});g.fillStyle="#ce1126";g.font="40px serif";g.textAlign="center";g.fillText("★ ★ ★",96,78)}));mesh(new T.PlaneGeometry(3,2),flag,fx-1.55,32.9,bz);
+box(12,.4,6,0x5e9b86,bx-2,5,fr+2);for(const k of[-1,1])box(.3,5,.3,white,bx-2+k*5.6,2.5,fr+4.7);
+for(const[u,v,w]of[[-34,-95,18],[-36,-20,12],[34,-90,26]]){box(w,11,12,stone("#e6e2d8",4,3),x+u,5.5,z+v);for(const y of[3,7])box(w*.85,1.4,12.2,0x3a4553,x+u,y,z+v)}}
 // New Clock of Homs: white stone, black bands, backlit lattice and dials
 const GLOW=[];
 // Old Clock of Homs: striped drum, white stone tiers, black cast-iron post with clock and lantern
@@ -67,15 +125,56 @@ box(2.5,2.3,.22,black,0,1.15,1.95,g);half(1.25,black,2.3,2.065);half(.93,white,2
 mesh(new T.PlaneGeometry(1.62,2.1),door,0,1.15,2.09,g);half(.81,arch,2.2,2.091);
 // clock head
 box(3.3,1.7,.08,navy,0,14.45,2.07,g);mesh(new T.CircleGeometry(1.65,48),navy,0,15.3,2.115,g);mesh(new T.CircleGeometry(1.38,64),dial,0,15.3,2.13,g);half(1.7,stone,17.13,2.05).scale.y=.24}}
-{const[x,z]=L[4][1],wall=M(0xffffff,ablaq(8,3)),lead=0x8f9ca3;box(70,.3,76,0xc9c2b2,x,.15,z);box(46,12,30,wall,x,6,z-14);arches(9,2.8,4,x,.3,z+1.1);arches(11,1.6,2,x,7.5,z+1.1);
-cyl(8,8,6,M(0xffffff,ablaq(10,1.5)),x,15,z-14);dome(8.4,lead,x,18,z-14);cyl(.15,.15,4,0xd4af37,x,28,z-14);for(const a of[-1,1])for(const b of[-1,1]){cyl(4,4,1.5,0xe6dfcd,x+a*16,12.7,z-14+b*9);dome(4,lead,x+a*16,13.4,z-14+b*9)}
-for(const s of[-1,1]){const mx=x+s*25,mz=z+3;cyl(1.6,2,34,M(0xffffff,ablaq(3,10)),mx,17,mz,S,12);for(const y of[24,34])cyl(2.7,1.7,1.2,0xf1ead9,mx,y,mz,S,12);cyl(1.2,1.2,8,0xf1ead9,mx,38.5,mz);mesh(new T.ConeGeometry(1.5,7,16),0x5d6870,mx,46,mz)}}
-L.forEach((l,i)=>{sign(l[0],l[1][0],[21,19,27,17,32][i],l[1][1]+(i==4?3:0));$("go").add(new Option("انتقل: "+l[0],i))});
+// Khalid ibn al-Walid mosque and its square
+{const[x,z]=L[4][1],course=(bg,line,rx,ry)=>M(0xffffff,tex(64,64,g=>{g.fillStyle=bg;g.fillRect(0,0,64,64);g.strokeStyle=line;g.lineWidth=2;for(let i=0;i<4;i++){g.strokeRect(-2,i*16,68,16);for(let j=0;j<3;j++)g.strokeRect((i%2)*16+j*32-16,i*16,32,16)}},rx,ry));
+const basalt=course("#4c4846","#77716a",10,3),white=course("#ded5c2","#b6ac98",2,3),trim=M(0xe4dcca),
+glow=(c,em,night,o)=>{const m=new T.MeshPhongMaterial(Object.assign({color:c,emissive:em,emissiveIntensity:0,side:T.DoubleSide},o));GLOW.push({m,day:0,night});return m},
+silver=glow(0xc3c9cf,0x0fa860,.6,{specular:0x777777,shininess:60}),tall=glow(0xe2dac8,0x14b56a,.45),bulb=glow(0xfff6dd,0xffe2a0,1);
+const finial=(a,y,b)=>{cyl(.07,.07,2.2,0x3b3f44,a,y+1.1,b,S,6);mesh(new T.SphereGeometry(.28,8,6),0x3b3f44,a,y+.9,b);mesh(new T.TorusGeometry(.35,.08,6,12,4.6),0x3b3f44,a,y+2.4,b)};
+const cupola=(a,y,b,r,dh)=>{if(dh){cyl(r*1.02,r*1.02,dh,basalt,a,y+dh/2,b,S,24);for(let i=0;i<12;i++){const t=i*.5236;box(r*.18,dh*.55,.15,archMat,a+Math.sin(t)*r*1.02,y+dh*.45,b+Math.cos(t)*r*1.02).rotation.y=t}cyl(r*1.1,r*1.1,.25,trim,a,y+dh,b,S,24)}dome(r,silver,a,y+dh,b);finial(a,y+dh+r-.15,b)};
+// window facing ry, white frame with pointed top
+const win=(a,y,b,ry,h=2.6)=>{const g=new T.Group();g.position.set(a,y,b);g.rotation.y=ry;S.add(g);box(1.9,h,.18,trim,0,h/2,0,g);mesh(new T.CircleGeometry(.95,16,0,3.1416),trim,0,h,.09,g);box(1.25,h-.4,.1,archMat,0,h/2,.11,g);mesh(new T.CircleGeometry(.62,16,0,3.1416),archMat,0,h-.2,.17,g)};
+const block=(cx,cz,w,d,h)=>{box(w,h,d,basalt,cx,h/2,cz);box(w+.5,.9,d+.5,trim,cx,h+.2,cz);box(w+.3,.8,d+.3,trim,cx,.4,cz)};
+// prayer hall
+const hx=x+8,hz=z-14,f=hz+15;block(hx,hz,40,30,13);
+for(const u of[-19.4,-7,7,19.4])for(const k of[-1,1])box(1.6,13,.6,white,hx+u,6.5,hz+k*15.1);
+for(const s of[-1,1])for(const v of[-14.5,-5,5,14.5])box(.6,13,1.6,white,hx+s*20.1,6.5,hz+v);
+for(const y of[1.6,7.4]){for(const u of[-15.5,-10.5,-3.5,0,3.5,10.5,15.5])win(hx+u,y,f+.1,0,3);for(const s of[-1,1])for(const v of[-10,0,10])win(hx+s*20.1,y,hz+v,s*1.5708,3)}
+// small porch with its own dome, front right
+block(hx+13.5,f+2.5,8,5,6.5);for(const u of[-2,2])win(hx+13.5+u,1.4,f+5.1,0);cupola(hx+13.5,6.9,f+2.5,2.3,0);
+// roof: raised centre, big dome, front half dome, four corner domes
+box(22,4,20,basalt,hx,15,hz-2);box(22.6,.5,20.6,trim,hx,17.1,hz-2);cupola(hx,17,hz-3,9,3.5);
+box(18,2,8,basalt,hx,14,hz+11);dome(8,silver,hx,15,hz+9).scale.set(1,.6,.7);
+for(const a of[-1,1])for(const b of[-1,1])cupola(hx+a*15,13.5,hz+b*9.5,4.6,2);
+// two minarets on the left side
+for(const mz of[f-1,hz-14]){const mx=hx-21.8;box(4,15,4,white,mx,7.5,mz);cyl(1.55,1.75,18,tall,mx,24,mz,S,8);
+for(const[y,r]of[[33,1.5],[42,1.1]]){cyl(r+1.1,r,1.4,tall,mx,y,mz,S,8);cyl(r+1.1,r+1.1,.9,0x4a4f55,mx,y+1.15,mz,S,8)}
+cyl(1.15,1.25,9,tall,mx,37.5,mz,S,8);cyl(.85,.9,4,tall,mx,45,mz,S,8);mesh(new T.SphereGeometry(1.15,12,10),tall,mx,47.8,mz).scale.y=1.25;finial(mx,48.8,mz)}
+// left wing with the great arched entrance
+const wx=x-29,wz=z+4;for(const s of[-1,1]){block(wx+s*8,wz-3,9,7,8);for(const y of[1,4.6])for(const u of[-2.2,2.2])win(wx+s*8+u,y,wz+.6,0,2)}
+box(7.4,11,.8,white,wx,5.5,wz+.3);box(8,.6,1.4,trim,wx,11.2,wz+.3);box(4.6,6,.2,archMat,wx,3,wz+.75);mesh(new T.CircleGeometry(2.3,24,0,3.1416),archMat,wx,6,wz+.86);mesh(new T.TorusGeometry(2.55,.3,8,24,3.1416),trim,wx,6,wz+.9);
+// square: paving, two lawns, central walkway, trees, poles
+const flat=(w,d,c,a,b,y)=>mesh(new T.PlaneGeometry(w,d),c,a,y,b).rotation.x=-Math.PI/2;
+flat(88,118,course("#aaa59b","#8d887e",22,30),x-6,z+26,.3);
+const grass=M(0x3f8a52);flat(24,66,grass,x-35,z+47,.32);flat(44,66,grass,x+10,z+47,.32);
+const way=x-17;for(const s of[-1,1])box(.5,.18,66,trim,way+s*5,.38,z+47);
+for(let k=0;k<7;k++)for(const s of[-1,1]){const a=way+s*6.5,b=z+18+k*9.5;cyl(.12,.16,2,0x6b4a2f,a,1.3,b,S,6);mesh(new T.IcosahedronGeometry(1,1),0x2f5e34,a,3,b);cyl(.07,.07,7,0x50555a,a+s*.9,3.8,b+4,S,6);mesh(new T.SphereGeometry(.25,8,6),bulb,a+s*.9,7.4,b+4)}
+// fence, and the gate at the end of the walkway
+const panel=(a,b,w,d)=>{box(w,1.5,d,0xcfc4a8,a,1.05,b);box(w+.2,.2,d+.2,0xc29a3f,a,1.9,b)};
+panel(x-36,z+84,28,.4);panel(x+13,z+84,50,.4);panel(x-49.6,z+44,.4,80);panel(x+37.6,z+44,.4,80);
+for(const s of[-1,1])box(1.2,5,1.2,white,way+s*5,2.5,z+84);mesh(new T.TorusGeometry(5,.3,8,32,3.1416),0xc29a3f,way,5,z+84).scale.y=.35;
+// festive light strings, also outline the roof
+const P3=[],line=(a,b,n,sag)=>{for(let i=0;i<=n;i++){const t=i/n;P3.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*3.1416)*sag,a[2]+(b[2]-a[2])*t])}};
+for(const s of[-1,1])for(let k=0;k<4;k++)line([way+s*5,7,z+16+k*16],[way+s*5,7,z+32+k*16],22,1.4);
+line([x-49,6,z+40],[way-5,7,z+32],40,1.5);line([way+5,7,z+32],[x+37,6,z+40],60,2);
+line([hx-20,13.9,f+.4],[hx+20,13.9,f+.4],70,0);line([wx-12.5,9,wz+.7],[wx+12.5,9,wz+.7],40,0);
+const im=new T.InstancedMesh(new T.SphereGeometry(.14,5,4),bulb,P3.length),o=new T.Matrix4();P3.forEach((p,i)=>im.setMatrixAt(i,o.makeTranslation(...p)));im.frustumCulled=false;S.add(im)}
+L.forEach((l,i)=>{sign(l[0],l[1][0],[9,27,27,17,56][i],l[1][1]+(i==4?3:0));$("go").add(new Option("انتقل: "+l[0],i))});
 // collision: circle (player) against polygons, 20 m grid
 const G=new Map(),RAD=.4,cell=(x,z)=>G.get(Math.floor(x/20)+","+Math.floor(z/20))||[];
 function solid(p,h=30){const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),o={p,h};for(let i=Math.floor((Math.min(...xs)-1)/20);i<=Math.floor((Math.max(...xs)+1)/20);i++)for(let j=Math.floor((Math.min(...zs)-1)/20);j<=Math.floor((Math.max(...zs)+1)/20);j++){const k=i+","+j;G.has(k)||G.set(k,[]);G.get(k).push(o)}}
 const rect=(x,z,w,d,h)=>solid([[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]],h);
-{const[a,b]=L[2][1],[c,d]=L[3][1],[e,f]=L[4][1],[g,h]=L[0][1],[i,j]=L[1][1];rect(a,b,2.1,2.1);rect(c,d,.55,.55);rect(e,f-14,23,15,18);rect(g,h,1.6,1.6);for(const s of[-1,1]){rect(e+s*25,f+3,1.9,1.9);rect(i+s*10,j,2,2.75,11);rect(i+s*28,j-30,15,7,13)}}
+{const[a,b]=L[2][1],[c,d]=L[3][1],[e,f]=L[4][1],[g,h]=L[0][1],[i,j]=L[1][1];rect(a,b,2.1,2.1);rect(c,d,.55,.55);rect(e+8,f-14,20,15,18);rect(e+21.5,f+3.5,4,2.5,7);for(const v of[0,-27])rect(e-13.8,f+v,2,2,48);for(const s of[-1,1])rect(e-29+s*8,f+1,4.5,3.5,9);rect(e-36,f+84,14,.3,2);rect(e+13,f+84,25,.3,2);for(const q of[e-49.6,e+37.6])rect(q,f+44,.3,40,2);rect(g,h,1.6,1.6);for(const s of[-1,1]){for(const[u,w]of[[5.6,1.4],[8.5,1.1],[16.5,1.1],[19,1],[27,1]])rect(i+s*u,j,w,1,9);if(s>0){rect(i+29,j-44,22,9,22);rect(i+35,j,7,.4,2);for(const[u,v,w]of[[-34,-95,9],[-36,-20,6],[34,-90,13]])rect(i+u,j+v,w,6,11)}}}
 function inside(x,z,p){let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)k=!k}return k}
 const blocked=(x,z)=>cell(x,z).some(o=>inside(x,z,o.p));
 function contact(x,z,p){let m=1e9,qx=0,qz=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[j],[c,d]=p[i],u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),e=a+u*t,f=b+v*t,l=Math.hypot(x-e,z-f);if(l<m){m=l;qx=e;qz=f}}return[m,qx,qz]}
@@ -93,20 +192,22 @@ const lights=k=>tile((g,i,j)=>{g.fillStyle="#000";g.fillRect(0,0,64,64);if((i*7+
 const mats={w0:M(0xffffff,windows("#d9c8a3")),w1:M(0xffffff,windows("#c9b08c")),w2:M(0xffffff,windows("#bdbab2")),roof:M(0x9a8f80),walk:M(0xc3bdb0),road:M(0x45474c),line:M(0xf2e6b0),curb:M(0xe4e0d6),urban:M(0x9d998e),industry:M(0x8d8791),green:M(0x6f9c55),water:M(0x4a86b8)};
 // squares around the clocks and the roundabout: [x,z,radius]
 const SQ=[[...L[0][1],16],[...L[2][1],16],[...L[3][1],10]];
+const inYard=(x,z,m)=>{const[a,b]=L[4][1];if(x>a-50-m&&x<a+38+m&&z>b-33-m&&z<b+85+m)return true;const[c,d]=L[1][1];return x>c-46-m&&x<c+62+m&&z>d-110-m&&z<d+14+m};
 // walkable heights: [x,z,radius,top] and the mosque yard
 const STEPS=[[...L[0][1],14,.6],[...L[0][1],13,.8]];for(const[r,t]of[[5.3,.27],[4.2,.64],[3.2,1],[2.4,1.55],[1.5,2.05],[.9,2.5]])STEPS.push([...L[3][1],r,t]);
-function floor(x,z){let h=0;for(const[a,b,r]of SQ)if(Math.hypot(x-a,z-b)<r)h=.14;for(const[a,b,r,t]of STEPS)if(t>h&&Math.hypot(x-a,z-b)<r)h=t;const[c,d]=L[2][1],m=Math.max(Math.abs(x-c),Math.abs(z-d));if(m<6)h=Math.max(h,m<3.6?1.35:m<4.4?1.05:m<5.2?.75:.45);const[a,b]=L[4][1];if(Math.abs(x-a)<35&&Math.abs(z-b)<38)h=Math.max(h,.3);return h}
+function floor(x,z){let h=0;for(const[a,b,r]of SQ)if(Math.hypot(x-a,z-b)<r)h=.14;for(const[a,b,r,t]of STEPS)if(t>h&&Math.hypot(x-a,z-b)<r)h=t;const[c,d]=L[2][1],m=Math.max(Math.abs(x-c),Math.abs(z-d));if(m<6)h=Math.max(h,m<3.6?1.35:m<4.4?1.05:m<5.2?.75:.45);const[a,b]=L[4][1];if(inYard(x,z,0))h=Math.max(h,.3);return h}
 function ring(r0,r1,y,k,x,z){mesh(new T.RingGeometry(r0,r1,64),mats[k],x,y,z).rotation.x=-Math.PI/2}
 for(const[x,z,r]of SQ){cyl(r,r,.14,0xd9d3c6,x,.07,z,S,64);ring(r,r+7,.09,"road",x,z);ring(r+7,r+9.5,.025,"walk",x,z)}
 // parts of segment a-b outside every square
-function outside(a,b){let parts=[[0,1]];const dx=b[0]-a[0],dz=b[1]-a[1],A=dx*dx+dz*dz||1;for(const[x,z,r]of SQ){const ex=a[0]-x,ez=a[1]-z,B2=ex*dx+ez*dz,D=B2*B2-A*(ex*ex+ez*ez-(r+1)**2);if(D<=0)continue;const u=(-B2-Math.sqrt(D))/A,v=(-B2+Math.sqrt(D))/A;parts=parts.flatMap(([m,n])=>[[m,Math.min(n,u)],[Math.max(m,v),n]].filter(q=>q[1]-q[0]>1e-4))}return parts.map(q=>q.map(t=>[a[0]+dx*t,a[1]+dz*t]))}
+function outside(a,b){let parts=[[0,1]];const dx=b[0]-a[0],dz=b[1]-a[1],A=dx*dx+dz*dz||1;for(const[x,z,r]of SQ){const ex=a[0]-x,ez=a[1]-z,B2=ex*dx+ez*dz,D=B2*B2-A*(ex*ex+ez*ez-(r+1)**2);if(D<=0)continue;const u=(-B2-Math.sqrt(D))/A,v=(-B2+Math.sqrt(D))/A;parts=parts.flatMap(([m,n])=>[[m,Math.min(n,u)],[Math.max(m,v),n]].filter(q=>q[1]-q[0]>1e-4))}// cut away the stretch inside the mosque square
+for(const[x,z,l,r,t,u]of[[...L[4][1],-51,39,-34,86],[...L[1][1],-47,63,-111,15]]){let lo=0,hi=1;for(const[p,d,min,max]of[[a[0],dx,x+l,x+r],[a[1],dz,z+t,z+u]]){if(!d){if(p<min||p>max)hi=-1}else{const u=(min-p)/d,v=(max-p)/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}}if(hi>lo)parts=parts.flatMap(([m,n])=>[[m,Math.min(n,lo)],[Math.max(m,hi),n]].filter(q=>q[1]-q[0]>1e-4))}return parts.map(q=>q.map(t=>[a[0]+dx*t,a[1]+dz*t]))}
 function disk(k,c,r,y){const b=buf(k,...c);for(let i=0;i<10;i++){const a=i*.6283,d=(i+1)*.6283;tri(b,[c[0],y,c[1],c[0]+Math.cos(a)*r,y,c[1]+Math.sin(a)*r,c[0]+Math.cos(d)*r,y,c[1]+Math.sin(d)*r],[0,0,0,0,0,0])}}
 // road index: distance from a point to the nearest road edge
 const RG=new Map();function addSeg(a,b,h,id){const g={a,b,h,id};for(let i=Math.floor((Math.min(a[0],b[0])-20)/20);i<=(Math.max(a[0],b[0])+20)/20;i++)for(let j=Math.floor((Math.min(a[1],b[1])-20)/20);j<=(Math.max(a[1],b[1])+20)/20;j++){const k=i+","+j;RG.has(k)||RG.set(k,[]);RG.get(k).push(g)}}
 function gap(x,z,skip){let m=99;for(const{a,b,h,id}of RG.get(Math.floor(x/20)+","+Math.floor(z/20))||[]){if(id===skip)continue;const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v||1)));m=Math.min(m,Math.hypot(x-a[0]-u*t,z-a[1]-v*t)-h)}return m}
 const occ=new Set();
 function cells(p,f){const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...xs)/2);i<=Math.max(...xs)/2;i++)for(let j=Math.floor(Math.min(...zs)/2);j<=Math.max(...zs)/2;j++)if(inside(i*2+1,j*2+1,p))f(i+","+j)}
-const clear=(x,z,m)=>!near(x,z,m)&&!SQ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+10+m)&&!(Math.abs(x-L[4][1][0])<37&&Math.abs(z-L[4][1][1])<40);
+const clear=(x,z,m)=>!near(x,z,m)&&!SQ.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+10+m)&&!inYard(x,z,m);
 const LAMPS=[];
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function area(k,p,y){const b=buf(k,...p[0]);for(const t of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(q[0],q[1])),[]))for(const i of t)tri(b,[p[i][0],y,p[i][1]],[0,0])}
@@ -197,7 +298,7 @@ part(new T.CylinderGeometry(.3,.25,.75,12),0xb5342f,1.18);part(new T.SphereGeome
 const limbs=[[-.15,.82,0x243a5a,.11],[.15,.82,0x243a5a,.11],[.38,1.48,0xd9a57e,.08],[-.38,1.48,0xd9a57e,.08]].map(([x,y,c,r])=>{const g=new T.Group();g.position.set(x,y,0);hero.add(g);part(new T.CylinderGeometry(r,r*.8,.75,10),c,-.37,g);return g});
 const DT=1/120,pos={x:0,z:0,y:0},prev={x:0,z:0,y:0},cam={x:0,y:4,z:0};let vis=0;
 let vx=0,vz=0,vy=0,yaw=0,pitch=.25,view=0,run=false,jx=0,jy=0,t=0,face=Math.PI,jid=null,lid=null,ox,oy,lx,ly,coyote=0,buffer=0,held=false,acc=0,dist=7;const keys={};
-function go(i){const l=L[i],sx=l[1][0],sz=l[1][1]+[20,12,22,14,36][i];let x=sx,z=sz;for(let n=1;n<600&&(blocked(x,z)||cell(x,z).some(o=>contact(x,z,o.p)[0]<RAD));n++){x=sx+Math.cos(n*2.4)*Math.sqrt(n);z=sz+Math.sin(n*2.4)*Math.sqrt(n)}
+function go(i){const l=L[i],sx=l[1][0]-(i==4?17:0),sz=l[1][1]+[20,36,22,14,78][i];let x=sx,z=sz;for(let n=1;n<600&&(blocked(x,z)||cell(x,z).some(o=>contact(x,z,o.p)[0]<RAD));n++){x=sx+Math.cos(n*2.4)*Math.sqrt(n);z=sz+Math.sin(n*2.4)*Math.sqrt(n)}
 pos.x=prev.x=x;pos.z=prev.z=z;pos.y=prev.y=vis=floor(x,z);vx=vz=vy=0;yaw=0;cam.x=x;cam.y=4;cam.z=z+7}
 go(2);$("go").value=2;$("go").onchange=e=>{go(+e.target.value);e.target.blur()};
 $("view").onclick=()=>view=(view+1)%4;
